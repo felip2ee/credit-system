@@ -1,6 +1,6 @@
 # auth — Better Auth config, session guard and authorization helpers
 
-Authentication layer on Better Auth 1.7 (email + password, mandatory TOTP MFA for staff). Security-sensitive: any change needs `security-reviewer`.
+Authentication layer on Better Auth 1.7 (email + password, TOTP MFA mandatory for superadmin, optional for Bureau staff). Security-sensitive: any change needs `security-reviewer`.
 
 ## Responsibility
 
@@ -9,7 +9,7 @@ Holds the Better Auth options (`config.ts`), the server instance and HTTP handle
 ## Key patterns
 
 - `getRequiredSession()` / `getRequiredSessionFromHeaders(headers, now)` returns `RequiredSession` or throws `SessionAccessError` with a code (`session_required`, `session_idle_expired`, `session_absolute_expired`, `mfa_setup_required`, `password_change_required`, `user_deactivated`, `bureau_inactive`). `now` is injectable for tests.
-- Check order: login, then MFA (`mfa_setup_required`, staff only), then the forced password change (`password_change_required`).
+- Check order: login, then MFA (`mfa_setup_required`, superadmin only), then the forced password change (`password_change_required`).
 - `sessionErrorPath(error)` in `session.ts` maps `mfa_setup_required` to `/mfa/setup`, `password_change_required` to `/change-password`, and every other error to `/login`. Layouts redirect with it.
 - Session limits are constants in `session.ts`: absolute 24 h, idle 30 min, activity write every 5 min. Expired or deactivated users get `revokeUserSessions`; `mfa_setup_required` and `password_change_required` keep the session on purpose.
 - `profiles.must_change_password` is the forced-change flag. `auth_profile_for_session` returns it. Only `admin_set_credentials` (migration 009) sets it. Only the password flows clear it.
