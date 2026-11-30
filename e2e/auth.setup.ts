@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 import { expect, test as setup, type Page } from "@playwright/test";
 
-import { CLIENT_STATE, E2E, resetRateLimit, STAFF_SECRET_FILE, STAFF_STATE, SUPERADMIN_SECRET_FILE, SUPERADMIN_STATE } from "./fixtures";
+import { CLIENT_STATE, E2E, resetRateLimit, STAFF_STATE, SUPERADMIN_SECRET_FILE, SUPERADMIN_STATE } from "./fixtures";
 import { totp } from "./totp";
 
 async function enrollAndSave(
@@ -40,8 +40,15 @@ async function enrollAndSave(
   await page.context().storageState({ path: statePath });
 }
 
-setup("staff: enroll MFA (or verify on retry) and save the session", async ({ page }) => {
-  await enrollAndSave(page, E2E.staff, STAFF_SECRET_FILE, STAFF_STATE);
+// MFA é opcional para o Bureau: o staff entra direto, sem cadastrar autenticador.
+setup("staff: save the session (no MFA)", async ({ page }) => {
+  await resetRateLimit();
+  await page.goto("/login");
+  await page.getByLabel("E-mail").fill(E2E.staff.email);
+  await page.getByLabel("Senha").fill(E2E.staff.password);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page).not.toHaveURL(/\/(login|mfa)/);
+  await page.context().storageState({ path: STAFF_STATE });
 });
 
 setup("superadmin: enroll MFA (or verify on retry) and save the session", async ({ page }) => {

@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { E2E, resetRateLimit } from "./fixtures";
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:3000";
-const { staff, disabled } = E2E;
+const { superadmin, disabled } = E2E;
 
 async function signIn(page: Page, user: { email: string; password: string }) {
   await resetRateLimit();
@@ -30,10 +30,10 @@ test("does not accept a public signup or an external redirect", async ({
   expect(new URL(page.url()).origin).toBe(new URL(baseURL).origin);
 });
 
-test("requires staff MFA before the dashboard and supports logout", async ({
+test("requires superadmin MFA before the dashboard and supports logout", async ({
   page,
 }) => {
-  await signIn(page, staff);
+  await signIn(page, superadmin);
   await expect(page).toHaveURL(/\/mfa\/(setup|verify)/);
 
   await page.getByRole("button", { name: "Sair" }).click();

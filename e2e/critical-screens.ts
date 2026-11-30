@@ -27,8 +27,8 @@ export const SCREENS: Screen[] = [
     open: async (page) => {
       await resetRateLimit();
       await page.goto("/login");
-      await page.getByLabel("E-mail").fill(E2E.staff.email);
-      await page.getByLabel("Senha").fill(E2E.staff.password);
+      await page.getByLabel("E-mail").fill(E2E.superadmin.email);
+      await page.getByLabel("Senha").fill(E2E.superadmin.password);
       await page.getByRole("button", { name: "Entrar" }).click();
       await expect(page).toHaveURL(/\/mfa\/verify/);
       await page.waitForLoadState("networkidle");
