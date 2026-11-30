@@ -307,7 +307,7 @@ describe.sequential("Better Auth PostgreSQL integration", () => {
     } satisfies Partial<SessionAccessError>);
   });
 
-  it.each(["superadmin", "bureau_admin", "operator"] as const)(
+  it.each(["superadmin"] as const)(
     "returns mfa_setup_required for %s without MFA but keeps the session so staff can enrol",
     async (role) => {
       const tenant = await freshTenant();
@@ -424,7 +424,7 @@ describe.sequential("Better Auth PostgreSQL integration", () => {
 
       expect(await mustChange(outcome.userId)).toBe(true);
       await expect(getRequiredSessionFromHeaders(headers)).rejects.toMatchObject({
-        code: "mfa_setup_required",
+        code: "password_change_required",
       } satisfies Partial<SessionAccessError>);
     });
 

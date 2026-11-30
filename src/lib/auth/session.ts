@@ -72,7 +72,8 @@ export async function getRequiredSessionFromHeaders(
   }
 
   const mfaComplete = Boolean(current.user.twoFactorEnabled);
-  if (profile.role !== "client" && !mfaComplete) {
+  // 2FA é opcional para o Bureau (bureau_admin/operator); só o superadmin é obrigado.
+  if (profile.role === "superadmin" && !mfaComplete) {
     // Enrollment state, not a compromise: keep the session so the user can reach
     // /mfa/setup and enrol. Revoking here would lock every staff user out on day one.
     throw new SessionAccessError("mfa_setup_required");

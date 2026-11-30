@@ -53,11 +53,20 @@ describe("must_change_password gate", () => {
     expect(mocks.revokeUserSessions).not.toHaveBeenCalled();
   });
 
-  it("missing MFA wins over the flag", async () => {
-    arrange("operator", { mfa: false, flagged: true });
+  it("superadmin missing MFA wins over the flag", async () => {
+    arrange("superadmin", { mfa: false, flagged: true });
 
     await expect(getRequiredSessionFromHeaders(new Headers(), NOW)).rejects.toMatchObject({
       code: "mfa_setup_required",
+    });
+  });
+
+  it.each(["bureau_admin", "operator"])("MFA is optional for %s", async (role) => {
+    arrange(role, { mfa: false, flagged: false });
+
+    await expect(getRequiredSessionFromHeaders(new Headers(), NOW)).resolves.toMatchObject({
+      role,
+      mfaComplete: false,
     });
   });
 
